@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <title>BMI Kalkulator</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; }
+        div { margin-bottom: 10px; }
+        #rezultat { margin-top: 20px; padding: 10px; border: 1px solid black; width: 320px; }
+    </style>
+</head>
+<body>
+
+    <h1>BMI KALKULATOR</h1>
+
+    <form id="forma">
+        <div>
+            <label>Ime:</label>
+            <input type="text" id="ime">
+        </div>
+
+        <div>
+            <label>Jedinice:</label>
+            <select id="jedinice" onchange="promijeniJedinice()">
+                <option value="kg">kg i cm</option>
+                <option value="lb">lb i inči</option>
+            </select>
+        </div>
+
+        <div>
+            <label id="lblTezina">Težina (kg):</label>
+            <input type="number" id="tezina" step="0.1" required>
+        </div>
+
+        <div>
+            <label id="lblVisina">Visina (cm):</label>
+            <input type="number" id="visina" step="0.1" required>
+        </div>
+
+        <div>
+            <label>Godine:</label>
+            <input type="number" id="godine" value="18">
+        </div>
+
+        <div>
+            <label>Spol:</label>
+            <input type="radio" name="spol" value="Muško" checked> Muško
+            <input type="radio" name="spol" value="Žensko"> Žensko
+        </div>
+
+        <div>
+            <input type="checkbox" id="raspon" checked>
+            <label>Prikaži raspon normalne težine</label>
+        </div>
+
+        <button type="submit">Izračunaj</button>
+        <button type="reset" onclick="obrisi()">Obriši</button>
+    </form>
+
+    <div id="rezultat">Ovdje će biti rezultat.</div>
+
+    <script>
+        function promijeniJedinice() {
+            const jeLb = document.getElementById("jedinice").value === "lb";
+            document.getElementById("lblTezina").textContent = jeLb ? "Težina (lb):" : "Težina (kg):";
+            document.getElementById("lblVisina").textContent = jeLb ? "Visina (inči):" : "Visina (cm):";
+        }
+
+        document.getElementById("forma").addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            let tezina = parseFloat(document.getElementById("tezina").value);
+            let visina = parseFloat(document.getElementById("visina").value);
+
+            if (isNaN(tezina) || isNaN(visina) || tezina <= 0 || visina <= 0) {
+                document.getElementById("rezultat").innerHTML = "Unesite ispravne brojeve.";
+                return;
+            }
+
+            if (document.getElementById("jedinice").value === "lb") {
+                tezina = tezina * 0.453592;
+                visina = visina * 2.54;
+            }
+
+            const visinaM = visina / 100;
+            const bmi = tezina / (visinaM * visinaM);
+
+            let kategorija = "Gojaznost";
+            if (bmi < 18.5) kategorija = "Pothranjenost";
+            else if (bmi < 25) kategorija = "Normalna težina";
+            else if (bmi < 30) kategorija = "Prekomjerna težina";
+
+            const ime = document.getElementById("ime").value;
+            const godine = document.getElementById("godine").value;
+            const spol = document.querySelector('input[name="spol"]:checked').value;
+
+            let ispis = (ime ? "Ime: " + ime + "<br>" : "") +
+                        "Spol: " + spol + ", Godine: " + godine + "<br>" +
+                        "BMI: " + bmi.toFixed(1) + "<br>" +
+                        "Kategorija: " + kategorija;
+
+            if (document.getElementById("raspon").checked) {
+                const min = (18.5 * visinaM * visinaM).toFixed(1);
+                const max = (24.9 * visinaM * visinaM).toFixed(1);
+                ispis += "<br>Normalna težina: " + min + " kg - " + max + " kg";
+            }
+
+            document.getElementById("rezultat").innerHTML = ispis;
+        });
+
+        function obrisi() {
+            document.getElementById("rezultat").innerHTML = "Ovdje će biti rezultat.";
+            setTimeout(promijeniJedinice, 10);
+        }
+    </script>
+
+</body>
+</html>
